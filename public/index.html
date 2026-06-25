@@ -1,0 +1,684 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ciao Bellezza — The Beautiful New Tab</title>
+  <meta name="description" content="Transform every new tab into a moment of calm. Weather, notes, Pomodoro, quick links — all in a stunning, private dashboard.">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0c;
+      --surface: #131316;
+      --surface-2: #1a1a1f;
+      --border: rgba(255,255,255,0.06);
+      --text: #f0eee8;
+      --text-muted: rgba(240,238,232,0.55);
+      --accent: #63c7b9;
+      --accent-glow: rgba(99,199,185,0.15);
+      --warm: #f2a36f;
+      --radius: 16px;
+      --radius-sm: 10px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Ambient glow ── */
+    .ambient {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .ambient::before {
+      content: '';
+      position: absolute;
+      width: 800px; height: 800px;
+      top: -200px; left: 50%;
+      transform: translateX(-50%);
+      background: radial-gradient(circle, rgba(99,199,185,0.08) 0%, transparent 70%);
+      animation: pulse 8s ease-in-out infinite alternate;
+    }
+    .ambient::after {
+      content: '';
+      position: absolute;
+      width: 600px; height: 600px;
+      bottom: 20%; right: -100px;
+      background: radial-gradient(circle, rgba(242,163,111,0.06) 0%, transparent 70%);
+      animation: pulse 10s ease-in-out 2s infinite alternate;
+    }
+    @keyframes pulse {
+      0% { opacity: 0.6; transform: translateX(-50%) scale(1); }
+      100% { opacity: 1; transform: translateX(-50%) scale(1.2); }
+    }
+
+    /* ── Nav ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      padding: 16px 24px;
+      backdrop-filter: blur(20px) saturate(1.4);
+      -webkit-backdrop-filter: blur(20px) saturate(1.4);
+      background: rgba(10,10,12,0.7);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: background 0.3s;
+    }
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 18px;
+      text-decoration: none;
+      color: var(--text);
+    }
+    .nav-brand img { width: 32px; height: 32px; border-radius: 8px; }
+    .nav-links { display: flex; gap: 28px; align-items: center; }
+    .nav-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--text); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 24px;
+      border-radius: 50px;
+      font-weight: 600;
+      font-size: 15px;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.4,0,0.2,1);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #4db8a9);
+      color: #0a0a0c;
+      box-shadow: 0 4px 24px var(--accent-glow);
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 40px rgba(99,199,185,0.3);
+    }
+    .btn-ghost {
+      background: rgba(255,255,255,0.06);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover {
+      background: rgba(255,255,255,0.1);
+      border-color: rgba(255,255,255,0.12);
+    }
+    .btn-sm { padding: 8px 18px; font-size: 13px; }
+
+    /* ── Sections ── */
+    section { position: relative; z-index: 1; }
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* ── Hero ── */
+    .hero {
+      padding: 160px 0 80px;
+      text-align: center;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px 6px 8px;
+      border-radius: 50px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 32px;
+      animation: fadeUp 0.6s ease-out;
+    }
+    .hero-badge span {
+      background: var(--accent);
+      color: #0a0a0c;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 50px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(42px, 7vw, 80px);
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      margin-bottom: 24px;
+      animation: fadeUp 0.7s ease-out 0.1s both;
+    }
+    .hero h1 em {
+      font-style: italic;
+      background: linear-gradient(135deg, var(--accent), var(--warm));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero p {
+      font-size: 18px;
+      color: var(--text-muted);
+      max-width: 540px;
+      margin: 0 auto 40px;
+      animation: fadeUp 0.7s ease-out 0.2s both;
+    }
+    .hero-actions {
+      display: flex;
+      gap: 14px;
+      justify-content: center;
+      flex-wrap: wrap;
+      animation: fadeUp 0.7s ease-out 0.3s both;
+    }
+    .hero-image {
+      margin-top: 72px;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: 0 40px 120px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.03) inset;
+      animation: fadeUp 0.8s ease-out 0.4s both;
+    }
+    .hero-image img {
+      width: 100%;
+      display: block;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Features ── */
+    .features { padding: 120px 0; }
+    .section-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      margin-bottom: 12px;
+    }
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(32px, 4vw, 48px);
+      font-weight: 700;
+      margin-bottom: 16px;
+      letter-spacing: -0.01em;
+    }
+    .section-desc {
+      color: var(--text-muted);
+      font-size: 17px;
+      max-width: 540px;
+    }
+    .features-header {
+      text-align: center;
+      margin-bottom: 64px;
+    }
+    .features-header .section-desc { margin: 0 auto; }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+    }
+    .feature-card {
+      padding: 32px;
+      border-radius: var(--radius);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+    }
+    .feature-card:hover {
+      border-color: rgba(99,199,185,0.2);
+      transform: translateY(-4px);
+      box-shadow: 0 16px 48px rgba(0,0,0,0.3);
+    }
+    .feature-icon {
+      width: 48px; height: 48px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      margin-bottom: 20px;
+      background: var(--accent-glow);
+    }
+    .feature-card h3 {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .feature-card p {
+      color: var(--text-muted);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    /* ── Pricing ── */
+    .pricing { padding: 120px 0; }
+    .pricing-header { text-align: center; margin-bottom: 56px; }
+    .pricing-header .section-desc { margin: 0 auto; }
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 24px;
+      max-width: 780px;
+      margin: 0 auto;
+    }
+    .price-card {
+      padding: 36px;
+      border-radius: var(--radius);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      position: relative;
+      transition: all 0.3s;
+    }
+    .price-card.featured {
+      border-color: rgba(99,199,185,0.3);
+      background: linear-gradient(180deg, rgba(99,199,185,0.04), var(--surface));
+    }
+    .price-card.featured::before {
+      content: 'Most Popular';
+      position: absolute;
+      top: -12px; left: 50%;
+      transform: translateX(-50%);
+      padding: 4px 16px;
+      border-radius: 50px;
+      background: var(--accent);
+      color: #0a0a0c;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .price-name {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .price-desc {
+      color: var(--text-muted);
+      font-size: 14px;
+      margin-bottom: 20px;
+    }
+    .price-amount {
+      font-size: 44px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 4px;
+    }
+    .price-amount span {
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+    .price-period {
+      color: var(--text-muted);
+      font-size: 14px;
+      margin-bottom: 28px;
+    }
+    .price-features {
+      list-style: none;
+      margin-bottom: 28px;
+    }
+    .price-features li {
+      padding: 8px 0;
+      font-size: 14px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .price-features li::before {
+      content: '✓';
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 15px;
+    }
+    .price-card .btn { width: 100%; justify-content: center; }
+
+    /* ── Privacy ── */
+    .privacy { padding: 120px 0; }
+    .privacy-content {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    .privacy-content h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(28px, 3.5vw, 40px);
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .privacy-content .updated {
+      color: var(--text-muted);
+      font-size: 14px;
+      margin-bottom: 40px;
+    }
+    .privacy-content h3 {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 36px 0 12px;
+      color: var(--text);
+    }
+    .privacy-content p,
+    .privacy-content li {
+      color: var(--text-muted);
+      font-size: 15px;
+      line-height: 1.7;
+      margin-bottom: 12px;
+    }
+    .privacy-content ul {
+      padding-left: 20px;
+      margin-bottom: 12px;
+    }
+    .privacy-content strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+    .privacy-content code {
+      background: var(--surface-2);
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 13px;
+    }
+    .privacy-highlight {
+      padding: 20px 24px;
+      border-radius: var(--radius-sm);
+      background: var(--accent-glow);
+      border: 1px solid rgba(99,199,185,0.15);
+      margin: 24px 0;
+    }
+    .privacy-highlight p {
+      color: var(--accent);
+      font-weight: 500;
+      margin: 0;
+    }
+
+    /* ── Footer ── */
+    footer {
+      padding: 48px 0;
+      border-top: 1px solid var(--border);
+      text-align: center;
+    }
+    footer p {
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    /* ── Responsive ── */
+    @media (max-width: 640px) {
+      .nav-links a:not(.btn) { display: none; }
+      .hero { padding: 120px 0 60px; }
+      .hero-image { margin-top: 48px; border-radius: 14px; }
+      .features, .pricing, .privacy { padding: 80px 0; }
+      .features-grid { grid-template-columns: 1fr; }
+      .pricing-grid { grid-template-columns: 1fr; }
+    }
+
+    /* ── Scroll Reveal ── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(32px);
+      transition: opacity 0.7s ease-out, transform 0.7s ease-out;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+<div class="ambient"></div>
+
+<!-- Nav -->
+<nav>
+  <a href="#" class="nav-brand">
+    <img src="/icon-128.png" alt="Ciao Bellezza" width="32" height="32">
+    Ciao Bellezza
+  </a>
+  <div class="nav-links">
+    <a href="#features">Features</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#privacy">Privacy</a>
+    <a href="https://chromewebstore.google.com" class="btn btn-primary btn-sm">Add to Chrome — Free</a>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-badge">
+      <span>New</span> Now available on the Chrome Web Store
+    </div>
+    <h1>Every new tab,<br>a moment of <em>bellezza</em></h1>
+    <p>A stunning, minimal dashboard that replaces your new tab with weather, notes, Pomodoro focus, quick links — and a daily dose of beauty. Zero tracking. 100% private.</p>
+    <div class="hero-actions">
+      <a href="https://chromewebstore.google.com" class="btn btn-primary">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><line x1="21.17" y1="8" x2="12" y2="8"/><line x1="3.95" y1="6.06" x2="8.54" y2="14"/><line x1="10.88" y1="21.94" x2="15.46" y2="14"/></svg>
+        Add to Chrome — It's Free
+      </a>
+      <a href="#features" class="btn btn-ghost">Explore Features</a>
+    </div>
+    <div class="hero-image">
+      <img src="/hero.png" alt="Ciao Bellezza dashboard preview" width="1120" height="auto" loading="eager">
+    </div>
+  </div>
+</section>
+
+<!-- Features -->
+<section id="features" class="features">
+  <div class="container">
+    <div class="features-header reveal">
+      <p class="section-label">Features</p>
+      <h2 class="section-title">Everything you need,<br>nothing you don't</h2>
+      <p class="section-desc">A calm, focused dashboard designed to start your day beautifully. No feeds, no ads, no noise.</p>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card reveal">
+        <div class="feature-icon">🌅</div>
+        <h3>Dynamic Backgrounds</h3>
+        <p>Five hand-crafted wallpapers that rotate throughout the day — from soft dawn to deep night. Pro users can set any URL.</p>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon">⏱️</div>
+        <h3>Pomodoro Focus Timer</h3>
+        <p>Built-in focus and break timer with session tracking. Stay productive with gentle, distraction-free time management.</p>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon">🔗</div>
+        <h3>Quick Links & Tab Stash</h3>
+        <p>Pin your favorite sites, import from bookmarks, and save all open tabs instantly with one click. Pro unlocks unlimited links and groups.</p>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon">📝</div>
+        <h3>Markdown Notes</h3>
+        <p>A clean notepad right on your new tab. Supports Markdown, checklists, and live preview — your thoughts always at hand.</p>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon">🌤️</div>
+        <h3>Local Weather</h3>
+        <p>Instant weather at a glance, powered by Open-Meteo. No API keys, no accounts — just type your city.</p>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon">🎧</div>
+        <h3>Ambient Soundscapes</h3>
+        <p>Play rain, ocean, café or forest sounds while you focus. A Pro feature designed to help you enter deep work mode.</p>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon">🌍</div>
+        <h3>19 Languages</h3>
+        <p>Fully localized in English, Italian, Spanish, French, German, Portuguese, Japanese, Korean, Chinese, Arabic, and more.</p>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon">🔒</div>
+        <h3>Privacy First</h3>
+        <p>All your data stays on your device. No tracking, no analytics, no server-side storage. Your tabs are your business.</p>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon">🎨</div>
+        <h3>Premium Customization</h3>
+        <p>Dark/light themes, analog/digital clock, premium typography, and custom CSS injection for power users.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Pricing -->
+<section id="pricing" class="pricing">
+  <div class="container">
+    <div class="pricing-header reveal">
+      <p class="section-label">Pricing</p>
+      <h2 class="section-title">Start free. Go Pro when ready.</h2>
+      <p class="section-desc">The free tier is fully functional. Pro unlocks the full creative experience.</p>
+    </div>
+    <div class="pricing-grid">
+      <div class="price-card reveal">
+        <p class="price-name">Free</p>
+        <p class="price-desc">A beautiful new tab, forever</p>
+        <p class="price-amount">€0</p>
+        <p class="price-period">Free forever</p>
+        <ul class="price-features">
+          <li>Dynamic backgrounds</li>
+          <li>Pomodoro timer</li>
+          <li>Markdown notes</li>
+          <li>Weather widget</li>
+          <li>Up to 8 quick links</li>
+          <li>19 languages</li>
+        </ul>
+        <a href="https://chromewebstore.google.com" class="btn btn-ghost">Get Started</a>
+      </div>
+      <div class="price-card featured reveal">
+        <p class="price-name">Pro</p>
+        <p class="price-desc">Unlock the full experience</p>
+        <p class="price-amount">€1.99<span>/mo</span></p>
+        <p class="price-period">or €14.99/year — save 37%</p>
+        <ul class="price-features">
+          <li>Everything in Free</li>
+          <li>Unlimited links & groups</li>
+          <li>Tab Stash (save all tabs)</li>
+          <li>Ambient Soundscapes</li>
+          <li>Focus Metrics</li>
+          <li>Premium fonts & themes</li>
+          <li>Custom background URLs</li>
+          <li>Custom CSS injection</li>
+        </ul>
+        <a href="https://chromewebstore.google.com" class="btn btn-primary">Start 7-Day Free Trial</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Privacy Policy -->
+<section id="privacy" class="privacy">
+  <div class="container">
+    <div class="privacy-content reveal">
+      <p class="section-label">Legal</p>
+      <h2>Privacy Policy</h2>
+      <p class="updated">Last Updated: June 23, 2026</p>
+
+      <div class="privacy-highlight">
+        <p>Ciao Bellezza is designed to process and store your data locally on your device. We do not collect, store, or transmit your personal data to our servers.</p>
+      </div>
+
+      <p><strong>The Thinking Clouds srl</strong> ("we", "us", or "our") operates the <strong>Ciao Bellezza</strong> Chrome Extension (the "Extension"). This page informs you of our policies regarding the collection, use, and disclosure of personal data when you use our Extension.</p>
+
+      <h3>1. Information Collection and Use</h3>
+      <p>All information generated by your use of the Extension — including your custom settings, quick links, bookmarks, Pomodoro statistics, and notes — is saved locally within your browser using Chrome's local storage API (<code>chrome.storage.local</code>). We do not have access to this data.</p>
+
+      <h3>2. External APIs and Third-Party Services</h3>
+      <p>To provide specific functionalities, the Extension makes direct requests from your browser to the following third-party services:</p>
+      <ul>
+        <li><strong>Open-Meteo API:</strong> To display local weather forecasts, the Extension sends the city name you enter to <code>geocoding-api.open-meteo.com</code> to find the coordinates, and then fetches weather data from <code>api.open-meteo.com</code>. No identifiable user information is sent with these requests.</li>
+        <li><strong>Firebase / Stripe:</strong> If you choose to upgrade to the Pro tier, the Extension communicates with Firebase Firestore to verify your license key and redirects to Stripe for secure payment processing. We do not store your credit card information; all payment processing is handled by Stripe.</li>
+      </ul>
+
+      <h3>3. Chrome Permissions Justification</h3>
+      <p>The Extension requests specific browser permissions solely to function as designed on your local machine:</p>
+      <ul>
+        <li><strong><code>bookmarks</code></strong>: To allow you to import your existing bookmarks into the dashboard. We do not transmit your bookmarks off your device.</li>
+        <li><strong><code>storage</code></strong>: To save your preferences, notes, and local weather cache.</li>
+        <li><strong><code>topSites</code></strong>: To populate your quick links with your most visited websites upon initial installation. We do not monitor or track your browsing history.</li>
+        <li><strong><code>tabs</code></strong>: Used exclusively by the "Tab Stash" feature to save your currently open tabs into a local link group.</li>
+      </ul>
+
+      <h3>4. Data Sale and Sharing</h3>
+      <p><strong>We will never sell, rent, or share your data with third parties.</strong> Since we do not collect your personal data or browsing history, we have nothing to sell or share. Data is never used for advertising, creditworthiness, or lending purposes.</p>
+
+      <h3>5. Changes to This Privacy Policy</h3>
+      <p>We may update our Privacy Policy from time to time. We will notify you of any changes by posting the new Privacy Policy on this page and updating the "Last Updated" date.</p>
+
+      <h3>6. Contact Us</h3>
+      <p>If you have any questions about this Privacy Policy, please contact us:</p>
+      <ul>
+        <li><strong>By email:</strong> info@thinkingclouds.it</li>
+        <li><strong>Publisher:</strong> The Thinking Clouds srl</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="container">
+    <p>© 2026 The Thinking Clouds srl · <a href="#privacy">Privacy Policy</a> · Made with ❤️ in Italy</p>
+  </div>
+</footer>
+
+<script>
+  // Scroll reveal
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  // Smooth nav bg on scroll
+  const nav = document.querySelector('nav');
+  window.addEventListener('scroll', () => {
+    nav.style.background = window.scrollY > 50
+      ? 'rgba(10,10,12,0.9)'
+      : 'rgba(10,10,12,0.7)';
+  }, { passive: true });
+</script>
+
+</body>
+</html>

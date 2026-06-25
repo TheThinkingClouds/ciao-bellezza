@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="night" x1=".16" y1=".05" x2=".88" y2="1">
+      <stop stop-color="#14232b"/>
+      <stop offset=".55" stop-color="#304850"/>
+      <stop offset="1" stop-color="#101514"/>
+    </linearGradient>
+    <radialGradient id="moon" cx=".68" cy=".22" r=".2">
+      <stop stop-color="#fff4c9"/>
+      <stop offset=".45" stop-color="#fff4c9" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#fff4c9" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#night)"/>
+  <rect width="1600" height="1000" fill="url(#moon)"/>
+  <g fill="#fff4c9" opacity=".7">
+    <circle cx="210" cy="180" r="3"/>
+    <circle cx="420" cy="105" r="2"/>
+    <circle cx="710" cy="300" r="3"/>
+    <circle cx="1035" cy="150" r="2"/>
+    <circle cx="1300" cy="260" r="3"/>
+    <circle cx="1460" cy="120" r="2"/>
+  </g>
+  <path d="M0 700c188-96 307-87 454-62 191 33 291 4 420-64 156-82 297-97 452 8 76 52 167 72 274 43v375H0z" fill="#0f2528" opacity=".8"/>
+  <path d="M0 826c221-49 360-19 535-3 182 17 298-49 469-36 169 13 309 78 596 14v199H0z" fill="#122e29" opacity=".78"/>
+</svg>

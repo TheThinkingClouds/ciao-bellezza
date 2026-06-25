@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ciao Bellezza</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+      body { width: 320px; min-height: 260px; overflow: hidden; }
+      .popup { padding: 18px; color: var(--text); }
+      .popup h1 { margin: 0 0 8px; font-size: 22px; }
+      .popup p { margin: 0 0 16px; color: var(--muted); line-height: 1.45; }
+      .popup .wide-button { margin-top: 10px; }
+    </style>
+  </head>
+  <body>
+    <div class="background popup-bg" aria-hidden="true"></div>
+    <main class="popup">
+      <p class="eyebrow">Ciao Bellezza</p>
+      <h1 data-i18n="popupTitle">Open a new tab.</h1>
+      <p data-i18n="popupBody">The positive, minimal and private dashboard lives on the new tab page.</p>
+      <button id="openNewTab" class="wide-button primary" type="button" data-i18n="newTab">New tab</button>
+      <button id="openOptions" class="wide-button" type="button" data-i18n="settings">Settings</button>
+    </main>
+    <script src="i18n.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>

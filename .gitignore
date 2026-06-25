@@ -1,0 +1,29 @@
+# Secret / ambiente — MAI committare
+.env
+.env.*
+!.env.example
+*.key
+functions/.env
+functions/.secret.local
+
+# Dipendenze
+node_modules/
+functions/node_modules/
+
+# Build / artefatti
+dist/
+store-assets/
+*.log
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+.firebase/
+.firebase/
+
+# Cache / locale
+.cache/
+*.local
+
+# Sistema
+.DS_Store
+Thumbs.db

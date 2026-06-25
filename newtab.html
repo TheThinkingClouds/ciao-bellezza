@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <title>Ciao Bellezza</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <div id="background" class="background" aria-hidden="true"></div>
+    <div id="texture" class="texture" aria-hidden="true"></div>
+    <style id="customCss"></style>
+
+    <main class="shell" aria-label="Ciao Bellezza nuova scheda">
+      <header class="topbar">
+        <div class="weather-container">
+          <button id="weatherWidget" class="weather widget-pill" aria-live="polite" type="button"></button>
+          <div id="weatherDetailsCard" class="weather-details-card hidden">
+            <header class="weather-card-header">
+              <h3 id="weatherCardCity">City</h3>
+              <span id="weatherCardIcon" class="weather-card-large-icon">☀️</span>
+            </header>
+            <div class="weather-card-temp-row">
+              <span id="weatherCardTemp" class="weather-card-temp">--°</span>
+              <div class="weather-card-range">
+                <span id="weatherCardMax">Max: --°</span>
+                <span id="weatherCardMin">Min: --°</span>
+              </div>
+            </div>
+            <div class="weather-card-extra">
+              <div class="extra-item">
+                <span class="extra-label">Wind</span>
+                <span id="weatherCardWind" class="extra-value">-- km/h</span>
+              </div>
+              <div class="extra-item">
+                <span class="extra-label">Humidity</span>
+                <span id="weatherCardHumidity" class="extra-value">--%</span>
+              </div>
+            </div>
+            <div id="weatherForecastList" class="weather-forecast-list"></div>
+          </div>
+        </div>
+        <nav class="top-actions" aria-label="Actions" data-i18n-attr="aria-label:topActions">
+          <button id="focusToggle" class="icon-button" type="button" title="Focus mode" aria-label="Focus mode" data-i18n-attr="title:focusMode;aria-label:focusMode">
+            <span class="icon">◐</span>
+          </button>
+          <button id="settingsOpen" class="icon-button" type="button" title="Settings" aria-label="Settings" data-i18n-attr="title:settings;aria-label:settings">
+            <span class="icon">⚙</span>
+          </button>
+        </nav>
+      </header>
+
+      <section class="hero" aria-label="Welcome" data-i18n-attr="aria-label:welcome">
+        <div id="clock" class="clock digital-clock"></div>
+        <div id="analogClock" class="analog-clock" aria-label="Orologio analogico">
+          <span class="hand hour"></span>
+          <span class="hand minute"></span>
+          <span class="hand second"></span>
+          <span class="pin"></span>
+        </div>
+        <h1 id="greeting">Ciao, Bellezza.</h1>
+        <p id="dailyQuote" class="quote"></p>
+
+        <div class="search-container">
+          <form id="searchForm" class="search" role="search">
+            <button id="searchEngineButton" class="search-engine-toggle" type="button" title="Change engine" aria-label="Change search engine">
+              <span id="searchEngineIcon" class="search-icon-img">G</span>
+            </button>
+            <input id="searchInput" type="search" autocomplete="off" spellcheck="false" placeholder="Search or enter an address" data-i18n-attr="placeholder:searchPlaceholder">
+            <button type="submit" data-i18n="go">Go</button>
+          </form>
+          <div id="searchEngineMenu" class="search-engine-menu hidden">
+            <button class="engine-option" data-engine="google" type="button">
+              <span class="engine-icon">G</span> Google
+            </button>
+            <button class="engine-option" data-engine="duckduckgo" type="button">
+              <span class="engine-icon">🦆</span> DuckDuckGo
+            </button>
+            <button class="engine-option" data-engine="brave" type="button">
+              <span class="engine-icon">🦁</span> Brave
+            </button>
+            <button class="engine-option" data-engine="ecosia" type="button">
+              <span class="engine-icon">🌲</span> Ecosia
+            </button>
+            <button class="engine-option" data-engine="custom" type="button">
+              <span class="engine-icon">⚙</span> Custom
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="workspace" aria-label="Tools" data-i18n-attr="aria-label:tools">
+        <article id="linksPanel" class="panel links-panel">
+          <header class="panel-header">
+            <h2 data-i18n="quickLinks">Quick links</h2>
+            <div class="panel-actions">
+              <button id="stashTabs" class="mini-button pro-feature" type="button" title="Pro: Save session tabs">Stash</button>
+              <button id="importBookmarks" class="mini-button" type="button" data-i18n="import">Import</button>
+              <button id="addGroup" class="mini-button" type="button">Group</button>
+              <button id="addLink" class="mini-button primary" type="button" data-i18n="add">Add</button>
+            </div>
+          </header>
+          <div id="quickLinks" class="quick-links"></div>
+        </article>
+
+        <article id="notesPanel" class="panel notes-panel">
+          <header class="panel-header">
+            <h2 data-i18n="notes">Notes</h2>
+            <div class="segmented" role="tablist" aria-label="Notes view" data-i18n-attr="aria-label:notesView">
+              <button id="noteEditTab" class="active" type="button" data-i18n="write">Write</button>
+              <button id="notePreviewTab" type="button" data-i18n="preview">Preview</button>
+            </div>
+          </header>
+          <div id="notesToolbar" class="notes-toolbar">
+            <button type="button" data-insert="h1" title="Heading 1">H1</button>
+            <button type="button" data-insert="h2" title="Heading 2">H2</button>
+            <button type="button" data-insert="bold" title="Bold"><strong>B</strong></button>
+            <button type="button" data-insert="italic" title="Italic"><em>I</em></button>
+            <button type="button" data-insert="todo" title="Checklist">- [ ]</button>
+            <button type="button" data-insert="list" title="Bullet list">- </button>
+          </div>
+          <textarea id="notesInput" spellcheck="true" placeholder="- [ ] One beautiful thing to do today&#10;## Gratitude&#10;Write here." data-i18n-attr="placeholder:notesPlaceholder"></textarea>
+          <div id="notesPreview" class="notes-preview hidden"></div>
+          <div id="notesStatus" class="notes-status">
+            <span id="notesCount">0 words</span>
+            <div id="notesAutosave" class="notes-autosave">
+              <span class="status-dot-green"></span>
+              <span data-i18n="autosaved">Autosaved</span>
+            </div>
+          </div>
+        </article>
+
+        <article id="pomodoroPanel" class="panel pomodoro-panel">
+          <header class="panel-header">
+            <h2 data-i18n="focus">Focus</h2>
+            <span id="pomodoroMode" class="status-dot">Session</span>
+          </header>
+          <div class="timer-ring-container">
+            <svg class="progress-ring" width="140" height="140" aria-hidden="true">
+              <circle class="progress-ring__circle-bg" stroke="rgba(255, 255, 255, 0.15)" stroke-width="6" fill="transparent" r="62" cx="70" cy="70"/>
+              <circle id="pomodoroProgressCircle" class="progress-ring__circle" stroke="var(--accent)" stroke-width="6" fill="transparent" r="62" cx="70" cy="70"/>
+            </svg>
+            <div id="pomodoroTime" class="pomodoro-time">25:00</div>
+          </div>
+          <div class="timer-actions">
+            <button id="pomodoroStart" class="mini-button primary" type="button">Start</button>
+            <button id="pomodoroReset" class="mini-button" type="button" data-i18n="reset">Reset</button>
+            <button id="pomodoroSkip" class="mini-button" type="button" data-i18n="skip">Skip</button>
+            <select id="soundscapesMode" class="mini-select pro-feature" title="Pro: Ambient Sounds">
+              <option value="none">Silence</option>
+              <option value="rain">Rain</option>
+              <option value="cafe">Cafe</option>
+              <option value="ocean">Ocean</option>
+            </select>
+          </div>
+          <div id="focusMetrics" class="focus-metrics hidden">
+            <span>Pro Sessions: <strong id="sessionsCount">0</strong></span>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <aside id="settingsDrawer" class="drawer" aria-label="Settings" aria-hidden="true" data-i18n-attr="aria-label:settings">
+      <div class="drawer-panel">
+        <header class="drawer-header">
+          <div>
+            <p class="eyebrow">Ciao Bellezza</p>
+            <h2 data-i18n="settings">Settings</h2>
+          </div>
+          <button id="settingsClose" class="icon-button" type="button" aria-label="Close" data-i18n-attr="aria-label:close">×</button>
+        </header>
+
+        <div class="tabs" role="tablist" aria-label="Settings sections" data-i18n-attr="aria-label:settingsSections">
+          <button class="tab active" data-tab="appearance" type="button" data-i18n="appearance">Appearance</button>
+          <button class="tab" data-tab="content" type="button" data-i18n="content">Content</button>
+          <button class="tab" data-tab="search" type="button" data-i18n="search">Search</button>
+          <button class="tab" data-tab="pro" type="button">Pro</button>
+        </div>
+
+        <section class="tab-panel active" data-panel="appearance">
+          <label class="field">
+            <span data-i18n="name">Name</span>
+            <input id="nameInput" type="text" maxlength="32" placeholder="Your name" data-i18n-attr="placeholder:yourName">
+          </label>
+          <label class="field">
+            <span data-i18n="language">Language</span>
+            <select id="languageChoice"></select>
+          </label>
+          <label class="field">
+            <span data-i18n="clock">Clock</span>
+            <select id="clockType">
+              <option value="digital" data-i18n="digital">Digital</option>
+              <option value="analog" data-i18n="analog">Analog</option>
+            </select>
+          </label>
+          <label class="field">
+            <span data-i18n="theme">Theme</span>
+            <select id="themeMode">
+              <option value="auto" data-i18n="automatic">Automatic</option>
+              <option value="light" data-i18n="light">Light</option>
+              <option value="dark" data-i18n="dark">Dark</option>
+            </select>
+          </label>
+          <label class="field">
+            <span data-i18n="background">Background</span>
+            <select id="backgroundMode">
+              <option value="dynamic" data-i18n="positiveDynamic">Positive dynamic</option>
+              <option value="solid" data-i18n="minimalColor">Minimal color</option>
+              <option value="custom" data-i18n="customUrlPro">Custom URL Pro</option>
+            </select>
+          </label>
+          <label class="field">
+            <span data-i18n="backgroundUrl">Background URL</span>
+            <input id="customBackground" type="url" placeholder="https://...">
+          </label>
+          <label class="field range-field">
+            <span data-i18n="backgroundIntensity">Background intensity</span>
+            <input id="backgroundDim" type="range" min="0" max="70" step="1">
+          </label>
+          <label class="field range-field">
+            <span data-i18n="blur">Blur</span>
+            <input id="backgroundBlur" type="range" min="0" max="22" step="1">
+          </label>
+          <label class="check-field">
+            <input id="textureToggle" type="checkbox">
+            <span data-i18n="subtleTexture">Subtle texture</span>
+          </label>
+          <label class="field">
+            <span>Font</span>
+            <select id="fontChoice">
+              <option value="system" data-i18n="system">System</option>
+              <option value="serif" data-i18n="editorialSerif">Editorial serif</option>
+              <option value="mono" data-i18n="cleanMono">Clean mono</option>
+            </select>
+          </label>
+          <label class="field">
+            <span data-i18n="customCssPro">Custom CSS Pro</span>
+            <textarea id="customCssInput" rows="5" placeholder=".quote { font-style: italic; }"></textarea>
+          </label>
+        </section>
+
+        <section class="tab-panel" data-panel="content">
+          <div class="switch-grid">
+            <label class="check-field"><input id="showWeather" type="checkbox"><span data-i18n="weather">Weather</span></label>
+            <label class="check-field"><input id="showQuote" type="checkbox"><span data-i18n="quote">Quote</span></label>
+            <label class="check-field"><input id="showLinks" type="checkbox"><span data-i18n="quickLinks">Quick links</span></label>
+            <label class="check-field"><input id="showNotes" type="checkbox"><span data-i18n="notes">Notes</span></label>
+            <label class="check-field"><input id="showPomodoro" type="checkbox"><span>Pomodoro</span></label>
+          </div>
+          <label class="field">
+            <span data-i18n="weatherCity">Weather city</span>
+            <input id="weatherCity" type="text" placeholder="Rome" data-i18n-attr="placeholder:defaultCity">
+          </label>
+          <button id="weatherRefresh" class="wide-button" type="button" data-i18n="refreshWeather">Refresh weather</button>
+        </section>
+
+        <section class="tab-panel" data-panel="search">
+          <label class="field">
+            <span data-i18n="engine">Engine</span>
+            <select id="searchEngine">
+              <option value="google">Google</option>
+              <option value="duckduckgo">DuckDuckGo</option>
+              <option value="brave">Brave</option>
+              <option value="ecosia">Ecosia</option>
+              <option value="custom" data-i18n="custom">Custom</option>
+            </select>
+          </label>
+          <label class="field">
+            <span data-i18n="customSearchUrl">Custom search URL</span>
+            <input id="customSearchUrl" type="url" placeholder="https://example.com/search?q={query}">
+          </label>
+        </section>
+
+        <section class="tab-panel" data-panel="pro">
+          <div class="pro-hero">
+            <p class="eyebrow">Ciao Bellezza Pro</p>
+            <h3 id="proStatus">Free plan</h3>
+            <p data-i18n="proDescription">Free includes the minimal experience, weather, notes, Pomodoro and up to 8 links. Pro unlocks Tab Stash, Soundscapes, Cloud Sync, premium fonts, unlimited links, groups, URL backgrounds, and advanced CSS.</p>
+          </div>
+          <div class="pro-benefits">
+            <div><strong>Ultimate Focus</strong><span>Ambient soundscapes, focus metrics, and Tab Stash to save your session.</span></div>
+            <div><strong data-i18n="proBenefitLinks">Unlimited space</strong><span data-i18n="proBenefitLinksBody">Unlimited quick links, groups, and Cloud Sync for your data.</span></div>
+            <div><strong data-i18n="proBenefitDesign">Deeper calm</strong><span data-i18n="proBenefitDesignBody">Premium fonts, custom background URLs, and advanced CSS.</span></div>
+          </div>
+          <label class="check-field pro-feature-ui">
+            <input id="cloudSyncToggle" type="checkbox" disabled>
+            <span>Cloud Sync (Pro)</span>
+          </label>
+          <div class="plan-toggle" role="radiogroup" aria-label="Billing plan">
+            <label><input type="radio" name="billingPlan" value="monthly" checked><span data-i18n="monthlyPlan">Monthly</span></label>
+            <label><input type="radio" name="billingPlan" value="yearly"><span data-i18n="yearlyPlan">Yearly</span><em data-i18n="bestValue">Best value</em></label>
+          </div>
+          <label class="field">
+            <span>Email</span>
+            <input id="billingEmail" type="email" placeholder="you@example.com" autocomplete="email">
+          </label>
+          <label class="field">
+            <span>License key</span>
+            <input id="licenseKey" type="text" placeholder="cb_live_...">
+          </label>
+          <div class="pro-actions">
+            <button id="checkoutPro" class="wide-button primary" type="button" data-i18n="checkoutPro">Start Pro</button>
+            <button id="activatePro" class="wide-button" type="button" data-i18n="activatePro">Verify license</button>
+            <button id="manageBilling" class="wide-button" type="button" data-i18n="manageBilling">Manage billing</button>
+          </div>
+          <details class="developer-settings">
+            <summary data-i18n="developerSettings">Developer settings</summary>
+            <label class="field">
+              <span>Firebase Project ID</span>
+              <input id="firebaseProjectIdInput" type="text" placeholder="ciao-bellezza-3829">
+            </label>
+            <label class="field">
+              <span>Stripe Monthly Link</span>
+              <input id="stripeMonthlyLinkInput" type="url" placeholder="https://buy.stripe.com/...">
+            </label>
+            <label class="field">
+              <span>Stripe Yearly Link</span>
+              <input id="stripeYearlyLinkInput" type="url" placeholder="https://buy.stripe.com/...">
+            </label>
+            <label class="field">
+              <span>Stripe Portal Link</span>
+              <input id="stripePortalLinkInput" type="url" placeholder="https://billing.stripe.com/...">
+            </label>
+          </details>
+          <p class="fineprint" data-i18n="licenseFineprint">Payments are handled by Stripe Checkout. The extension stores only license and entitlement status, never card details.</p>
+        </section>
+      </div>
+    </aside>
+
+    <div id="modalRoot"></div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script src="i18n.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

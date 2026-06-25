@@ -1,0 +1,15 @@
+{
+  "name": "ciao-bellezza",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Chrome new tab extension focused on positivity, optimism and minimalism.",
+  "type": "module",
+  "scripts": {
+    "validate": "node scripts/validate.mjs",
+    "smoke": "node scripts/smoke-test.mjs",
+    "zip": "node scripts/zip.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.54.0"
+  }
+}

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#fbf8ee"/>
+      <stop offset=".55" stop-color="#e8dcc9"/>
+      <stop offset="1" stop-color="#d4c3aa"/>
+    </linearGradient>
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer>
+        <feFuncA type="table" tableValues="0 .2"/>
+      </feComponentTransfer>
+    </filter>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#paper)"/>
+  <rect width="1600" height="1000" filter="url(#grain)" opacity=".5"/>
+  <g fill="none" stroke-linecap="round" opacity=".5">
+    <path d="M230 300c170 86 279 78 430 11 112-49 188-41 286 26 117 80 244 96 425 17" stroke="#136c62" stroke-width="18"/>
+    <path d="M158 632c135-42 282-22 438 60 132 69 269 58 411-32 121-76 275-96 451-12" stroke="#db6148" stroke-width="14"/>
+  </g>
+</svg>
